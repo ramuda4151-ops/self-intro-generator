@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>婚活用・自己紹介ジェネレーター</title>
+  <style>
+    :root{--bg:#0f172a;--card:#111827;--muted:#94a3b8;--acc:#22c55e;--border:#1f2937;--txt:#e5e7eb}
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#0b1220,#0f172a 40%,#0b1220);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,"Noto Sans JP",sans-serif;line-height:1.6}
+    .wrap{max-width:1100px;margin:40px auto;padding:0 20px}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+    h1{font-size:clamp(22px,3vw,28px);margin:0}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:20px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+    .grid{display:grid;grid-template-columns:1fr;gap:14px}
+    @media(min-width:880px){.grid{grid-template-columns:1fr 1fr}}
+    label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+    input,textarea,select{width:100%;background:#0b1220;color:var(--txt);border:1px solid var(--border);border-radius:10px;padding:12px 12px;font-size:14px;outline:none}
+    textarea{min-height:96px;resize:vertical}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap}
+    button{appearance:none;border:none;background:var(--acc);color:#06280d;padding:12px 16px;border-radius:12px;font-weight:700;cursor:pointer}
+    button.secondary{background:#0b1220;color:var(--txt);border:1px solid var(--border)}
+    .out{white-space:pre-wrap;background:#0b1220;border:1px solid var(--border);border-radius:14px;padding:16px}
+    .muted{color:var(--muted)}
+    .badge{background:#06280d;color:#82f1ab;border:1px solid #134e26;padding:4px 8px;border-radius:999px;font-size:12px}
+    .small{font-size:12px}
+    .notice{font-size:12px;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>婚活用・自己紹介ジェネレーター</h1>
+      <div class="badge">1ファイル完結 / クライアントのみ</div>
+    </header>
+
+    <section class="card">
+      <p class="muted">以下の質問に答えると、婚活プロフィール向けの自己紹介文を自動生成します。<br>「文体」「長さ」「テイスト」を調整可能。出力はコピペOK。</p>
+    </section>
+
+    <form id="form" class="card">
+      <div class="grid">
+        <div>
+          <label>お名前（ニックネーム可）</label>
+          <input id="name" placeholder="例：けんた / Kenta" />
+        </div>
+        <div class="row">
+          <div>
+            <label>年齢</label>
+            <input id="age" type="number" min="18" max="80" placeholder="例：29" />
+          </div>
+          <div>
+            <label>居住地</label>
+            <input id="city" placeholder="例：東京都渋谷区" />
+          </div>
+        </div>
+        <div>
+          <label>職業・働き方</label>
+          <input id="job" placeholder="例：広告系のWebマーケター（リモート多め）" />
+        </div>
+        <div>
+          <label>趣味（カンマ区切り）</label>
+          <input id="hobbies" placeholder="例：サウナ, サッカー観戦, カフェ巡り" />
+        </div>
+        <div>
+          <label>性格・特性（カンマ区切り）</label>
+          <input id="traits" placeholder="例：穏やか, 誠実, 計画的" />
+        </div>
+        <div>
+          <label>価値観・大事にしていること</label>
+          <input id="values" placeholder="例：家族時間, ユーモア, 約束を守る" />
+        </div>
+        <div>
+          <label>結婚観・希望</label>
+          <textarea id="marriage" placeholder="例：共働きで支え合い、休日は一緒にプチ旅行。子どもは2人希望。"></textarea>
+        </div>
+        <div>
+          <label>休日の過ごし方</label>
+          <input id="weekend" placeholder="例：午前はジョギング、午後はカフェや映画、夜は自炊" />
+        </div>
+        <div>
+          <label>NG・苦手なこと（任意）</label>
+          <input id="dislikes" placeholder="例：大きな音の場所は苦手、喫煙はNG" />
+        </div>
+      </div>
+
+      <hr style="border:0;border-top:1px solid var(--border);margin:18px 0">
+
+      <div class="grid">
+        <div class="row">
+          <div>
+            <label>文体</label>
+            <select id="tone">
+              <option value="polite">です・ます（丁寧）</option>
+              <option value="friendly">フランク（〜です/〜だ の混合）</option>
+            </select>
+          </div>
+          <div>
+            <label>テイスト</label>
+            <select id="style">
+              <option value="balanced">バランス型</option>
+              <option value="serious">誠実・落ち着き</option>
+              <option value="cheerful">明るい・前向き</option>
+              <option value="intellectual">知的・落ち着き</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>長さ（目安・文字数）</label>
+            <select id="length">
+              <option value="short">短め（120-180字）</option>
+              <option value="medium" selected>普通（200-320字）</option>
+              <option value="long">長め（400-650字）</option>
+            </select>
+          </div>
+          <div>
+            <label>1文の長さ</label>
+            <select id="sentences">
+              <option value="compact">やや短文</option>
+              <option value="natural" selected>自然</option>
+              <option value="rich">やや長文</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions" style="margin-top:12px">
+        <button type="button" id="generate">自己紹介を作成</button>
+        <button type="button" class="secondary" id="copy">コピー</button>
+        <span class="notice">※生成はローカル（ブラウザ内）で完結します</span>
+      </div>
+    </form>
+
+    <section class="card">
+      <div class="muted small" style="margin-bottom:6px">出力</div>
+      <div id="output" class="out">ここに自己紹介文が表示されます。</div>
+    </section>
+
+    <footer class="muted small" style="text-align:center;margin-top:24px">© 2025 Self‑Intro Generator. 文章は目安です。ご自身の言葉に調整してください。</footer>
+  </div>
+
+<script>
+  const el = id => document.getElementById(id);
+  const rangeMap = {
+    short:[120,180],
+    medium:[200,320],
+    long:[400,650]
+  };
+
+  function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+
+  function composePieces(v){
+    const { name, age, city, job, hobbies, traits, values, marriage, weekend, dislikes, tone, style, sentences } = v;
+
+    const nameAge = name||age ? `${name? name+'です' : ''}${name&&age? '。' : ''}${age? age+"歳です" : ''}` : "";
+    const locJob = (city||job) ? `${city? city+"在住" : ''}${city&&job? 'で' : ''}${job? job+"をしています" : ''}` : "";
+
+    const hobbyList = (hobbies||'').split(',').map(s=>s.trim()).filter(Boolean);
+    const traitList = (traits||'').split(',').map(s=>s.trim()).filter(Boolean);
+    const valueList = (values||'').split(',').map(s=>s.trim()).filter(Boolean);
+
+    const hobbyLine = hobbyList.length? `趣味は${hobbyList.join('、')}です` : '';
+    const traitLine = traitList.length? `性格は${traitList.join('・')}とよく言われます` : '';
+    const valueLine = valueList.length? `${valueList.join('・')}を大切にしています` : '';
+
+    const weekendLine = weekend? `休日は${weekend}ことが多いです` : '';
+    const marriageLine = marriage? `結婚後は${marriage.replace(/[。.!?]+$/,'')}と考えています` : '';
+    const dislikeLine = dislikes? `苦手なものは${dislikes}です` : '';
+
+    const openingVariants = {
+      serious:["プロフィールをご覧いただきありがとうございます。","お時間を割いていただき、ありがとうございます。"],
+      cheerful:["見てくれてありがとうございます！","ご覧いただき嬉しいです！"],
+      balanced:["プロフィールをご覧いただき、ありがとうございます。","はじめまして。ご覧いただきありがとうございます。"],
+      intellectual:["ご閲覧ありがとうございます。簡単に自己紹介いたします。","ご興味をお持ちいただき感謝します。"]
+    };
+
+    const closingVariants = {
+      serious:["どうぞよろしくお願いいたします。","価値観が合う方とお話しできたら嬉しいです。"],
+      cheerful:["気が合いそうでしたら、ぜひお話しましょう！","メッセージお待ちしています！"],
+      balanced:["よろしくお願いいたします。","まずは気軽にご連絡ください。"],
+      intellectual:["良いご縁がありましたら幸いです。","落ち着いてお話できる方と出会えたら嬉しいです。"]
+    };
+
+    const open = pick(openingVariants[style]||openingVariants.balanced);
+    const close = pick(closingVariants[style]||closingVariants.balanced);
+
+    let parts = [open, nameAge, locJob, hobbyLine, traitLine, valueLine, weekendLine, marriageLine, dislikeLine, close]
+      .filter(Boolean);
+
+    // 文長調整
+    const joiner = sentences==='compact'? '。' : sentences==='rich'? '。' : '。';
+    let text = parts.join(joiner) + '。';
+
+    // 文体調整
+    if(tone==='friendly'){
+      text = text
+        .replace(/です。/g,'です。')
+        .replace(/ます。/g,'ます。');
+      // ほんの少しだけ砕けさせる
+      text = text.replace('ありがとうございます。','ありがとうござます。').replace('ござます','ございます');
+    }
+
+    return text.replace(/。+/g,'。');
+  }
+
+  function clampToLength(text, [min,max]){
+    const len = [...text].length;
+    if(len>max){
+      // 末尾から文単位で間引く
+      let s = text;
+      while([...s].length>max){
+        const idx = s.lastIndexOf('。');
+        if(idx<=0) break;
+        s = s.slice(0, idx+1);
+      }
+      // それでも超えるならトリム
+      if([...s].length>max){
+        s = [...s].slice(0,max-1).join('')+'。';
+      }
+      return s;
+    }
+    if(len<min){
+      // 足りなければ汎用追記を付与
+      const fillers = [
+        '相手の気持ちを大切にし、丁寧なコミュニケーションを心がけています。',
+        '日々の小さな幸せを一緒に積み重ねていける関係に魅力を感じています。',
+        '無理のないペースでお互いを知っていけたら嬉しいです。',
+      ];
+      let s = text;
+      let i = 0;
+      while([...s].length<min && i<fillers.length){
+        s += fillers[i++] + ' ';
+      }
+      return s.trim();
+    }
+    return text;
+  }
+
+  function getValues(){
+    return {
+      name: el('name').value.trim(),
+      age: el('age').value.trim(),
+      city: el('city').value.trim(),
+      job: el('job').value.trim(),
+      hobbies: el('hobbies').value.trim(),
+      traits: el('traits').value.trim(),
+      values: el('values').value.trim(),
+      marriage: el('marriage').value.trim(),
+      weekend: el('weekend').value.trim(),
+      dislikes: el('dislikes').value.trim(),
+      tone: el('tone').value,
+      style: el('style').value,
+      length: el('length').value,
+      sentences: el('sentences').value
+    };
+  }
+
+  function generate(){
+    const v = getValues();
+    let out = composePieces(v);
+    out = clampToLength(out, rangeMap[v.length]);
+    el('output').textContent = out;
+  }
+
+  el('generate').addEventListener('click', generate);
+  el('copy').addEventListener('click', async ()=>{
+    const text = el('output').textContent.trim();
+    if(!text || text==='ここに自己紹介文が表示されます。'){
+      alert('まずは「自己紹介を作成」を押してください。');
+      return;
+    }
+    try{
+      await navigator.clipboard.writeText(text);
+      el('copy').textContent = 'コピーしました！';
+      setTimeout(()=> el('copy').textContent='コピー', 1500);
+    }catch(e){
+      alert('コピーに失敗しました。手動で選択してコピーしてください。');
+    }
+  });
+
+  // 初期デモ
+  window.addEventListener('DOMContentLoaded', ()=>{
+    el('name').value = 'けんた';
+    el('age').value = '29';
+    el('city').value = '東京都';
+    el('job').value = '広告系のWebマーケター';
+    el('hobbies').value = 'サウナ, サッカー観戦, カフェ巡り';
+    el('traits').value = '穏やか, 誠実, 計画的';
+    el('values').value = '家族時間, ユーモア, 約束';
+    el('marriage').value = '支え合いながら、たまに小旅行を楽しみたい。子どもは2人希望';
+    el('weekend').value = 'ジョギングや映画、カフェでのんびり';
+    el('dislikes').value = '喫煙はNG';
+    generate();
+  });
+</script>
+</body>
+</html>
